@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5 Hallazgos Clave — Diseño Inclusivo en Moodle</title>
+  <style>
+    /* ================================================
+       RESET Y TIPOGRAFÍA BASE
+       ================================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(175deg, #EDF2F7 0%, #FFFFFF 40%, #F7FAFA 100%);
+      color: #2C3E50;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ================================================
+       CONTENEDOR PRINCIPAL
+       ================================================ */
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 2rem;
+    }
+
+    /* ================================================
+       CABECERA DE LA INFOGRAFÍA
+       ================================================ */
+    .page-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    /* Línea decorativa teal debajo del subtítulo */
+    .page-header::after {
+      content: '';
+      display: block;
+      width: 56px;
+      height: 3px;
+      background: #1ABC9C;
+      border-radius: 2px;
+      margin: 1rem auto 0;
+    }
+
+    .page-header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #1B4F72;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+
+    .page-header .subtitle {
+      font-size: 0.92rem;
+      color: #7F8C8D;
+      font-weight: 400;
+      margin-top: 0.35rem;
+    }
+
+    /* ================================================
+       LISTA INFOGRÁFICA — Estructura semántica
+       ================================================ */
+    .infographic-list {
+      list-style: none;
+      padding: 0;
+      position: relative;
+    }
+
+    /* Línea vertical conectora entre íconos */
+    .infographic-list::before {
+      content: '';
+      position: absolute;
+      left: 30px;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      background: linear-gradient(180deg, #1B4F72 0%, #1ABC9C 50%, #1B4F72 100%);
+      opacity: 0.1;
+      border-radius: 1px;
+    }
+
+    /* ================================================
+       CADA ÍTEM DE LA LISTA (<li>)
+       ================================================ */
+    .infographic-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.1rem;
+      padding: 1.05rem 0.75rem;
+      min-height: 48px;
+      border-radius: 12px;
+      position: relative;
+      cursor: default;
+      transition: all 0.4s ease-in-out;
+    }
+
+    /* Fondo sutil al pasar el cursor */
+    .infographic-list li:hover {
+      background-color: rgba(27, 79, 114, 0.035);
+    }
+
+    /* ================================================
+       CONTENEDOR DEL ÍCONO (dos columnas: ícono | texto)
+       ================================================ */
+    .item-icon {
+      width: 60px;
+      height: 60px;
+      min-width: 60px;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      background: #EDF2F7;
+      perspective: 300px;
+      box-shadow: 0 0 0 2px #D5DBDB;
+      transition: all 0.4s ease-in-out;
+      z-index: 1;
+    }
+
+    /* El emoji debe renderizarse por encima de los pseudoelementos */
+    .item-icon span {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    /* ================================================
+       EFECTO PRINCIPAL — Desplazamiento del ícono
+       ================================================
+       Técnica de dos semicírculos (border-radius: 50%):
+         ::before → semicírculo izquierdo, visible por defecto
+         ::after  → semicírculo derecho, oculto con rotateY(-180deg)
+                    y backface-visibility: hidden; se revela al hover
+
+       ┌─────────────────────────────────────────────┐
+       │  PARA AJUSTAR LA VELOCIDAD DE ROTACIÓN:     │
+       │                                             │
+       │  Cambia el valor de 'transition' en ambos   │
+       │  bloques (.item-icon::after y               │
+       │  li:hover .item-icon::after):               │
+       │                                             │
+       │   transition: all 0.2s ease-in-out;  → rápido│
+       │   transition: all 0.4s ease-in-out;  → normal│
+       │   transition: all 0.7s ease-in-out;  → lento │
+       │   transition: all 0.5s cubic-bezier(       │
+       │     0.4, 0, 0.2, 1);  → curva personalizada │
+       └─────────────────────────────────────────────┘
+       ================================================ */
+
+    /* Semicírculo izquierdo: siempre visible */
+    .item-icon::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 50%;
+      height: 100%;
+      background: #1B4F72;
+      border-radius: 999px 0 0 999px;
+      z-index: 0;
+      transition: all 0.4s ease-in-out;
+    }
+
+    /* Semicírculo derecho: rotado 180° para ocultarse */
+    .item-icon::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 50%;
+      height: 100%;
+      background: #1B4F72;
+      border-radius: 0 999px 999px 0;
+      transform-origin: left center;
+      transform: rotateY(-180deg);
+      backface-visibility: hidden;
+      z-index: 0;
+      transition: all 0.4s ease-in-out;
+    }
+
+    /* Al hover: el semicírculo derecho rota hasta completar el círculo */
+    li:hover .item-icon::after {
+      transform: rotateY(0deg);
+    }
+
+    /* Hover: el ícono escala y gana sombra de profundidad */
+    li:hover .item-icon {
+      transform: scale(1.1);
+      box-shadow: 0 4px 18px rgba(27, 79, 114, 0.25);
+    }
+
+    /* ── Variante color ámbar (ítem 3 — colaboración) ── */
+    .item-amber .item-icon::before,
+    .item-amber .item-icon::after {
+      background: #F39C12;
+    }
+
+    .item-amber:hover .item-icon {
+      box-shadow: 0 4px 18px rgba(243, 156, 18, 0.3);
+    }
+
+    /* ================================================
+       BLOQUE DE TEXTO (columna derecha)
+       ================================================ */
+    .item-content {
+      flex: 1;
+      padding-top: 0.1rem;
+      min-width: 0;
+    }
+
+    /* ================================================
+       EFECTO SECUNDARIO — Línea de menú ondulada
+       ================================================
+       Al hacer hover sobre el <li>, se revela una línea
+       ondulada animada debajo del título <h3>.
+
+       Se usa un SVG codificado como data URI
+       (URL-encoded) aplicado como background-image.
+       La animación @keyframes desplaza background-position
+       horizontalmente para simular movimiento.
+
+       ┌─────────────────────────────────────────────┐
+       │  PARA CAMBIAR EL SVG DE LA ONDA:             │
+       │                                             │
+       │  1. Diseña tu onda SVG (recomendado 200×10)  │
+       │  2. Codifícala:                             │
+       │     • URL-encoded: reemplaza < > " # por     │
+       │       %3C %3E %22 %23                       │
+       │     • Base64: usa base64encode.org o         │
+       │       "btoa()" en consola del navegador       │
+       │  3. Reemplaza la url() completa              │
+       │  4. Ajusta 'background-size' al ancho del SVG│
+       │     (ej. 200px 10px)                        │
+       │  5. Ajusta el valor final de                 │
+       │     background-position en @keyframes        │
+       │     wave-move al mismo ancho                 │
+       │                                             │
+       │  Ejemplo de conversión a base64 en consola:  │
+       │  btoa('<svg>...</svg>')                     │
+       │  Luego usa:                                 │
+       │  url("data:image/svg+xml;base64,RESULTADO") │
+       └─────────────────────────────────────────────┘
+       ================================================ */
+
+    .item-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1B4F72;
+      margin-bottom: 0.3rem;
+      line-height: 1.35;
+      display: inline;
+      padding-bottom: 5px;
+      /* Propiedades del fondo ondulado (inactivo por defecto) */
+      background-image: none;
+      background-repeat: repeat-x;
+      background-position: 0 100%;
+      background-size: 200px 10px;
+      transition: all 0.4s ease-in-out;
+    }
+
+    /* Hover: revelar la onda teal y animarla */
+    li:hover .item-title {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10'%3E%3Cpath d='M0,5 Q10,0 20,5 Q30,10 40,5 Q50,0 60,5 Q70,10 80,5 Q90,0 100,5 Q110,10 120,5 Q130,0 140,5 Q150,10 160,5 Q170,0 180,5 Q190,10 200,5' fill='none' stroke='%231ABC9C' stroke-width='2'/%3E%3C/svg%3E");
+      animation: wave-move 1.5s linear infinite;
+    }
+
+    /* Animación: desplaza la onda horizontalmente en bucle */
+    @keyframes wave-move {
+      from {
+        background-position: 0 100%;
+      }
+      to {
+        background-position: 200px 100%;
+      }
+    }
+
+    /* Variante ámbar: onda en color ámbar para el ítem 3 */
+    .item-amber:hover .item-title {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10'%3E%3Cpath d='M0,5 Q10,0 20,5 Q30,10 40,5 Q50,0 60,5 Q70,10 80,5 Q90,0 100,5 Q110,10 120,5 Q130,0 140,5 Q150,10 160,5 Q170,0 180,5 Q190,10 200,5' fill='none' stroke='%23F39C12' stroke-width='2'/%3E%3C/svg%3E");
+    }
+
+    /* Descripción del hallazgo */
+    .item-desc {
+      font-size: 0.89rem;
+      color: #5D6D7E;
+      line-height: 1.68;
+      transition: all 0.4s ease-in-out;
+    }
+
+    /* Hover: oscurecer la descripción para enfatizar */
+    li:hover .item-desc {
+      color: #34495E;
+    }
+
+    /* ================================================
+       PIE DE PÁGINA (FOOTER)
+       ================================================ */
+    footer {
+      max-width: 780px;
+      margin: 2.5rem auto 0;
+      padding: 1.5rem 1.25rem;
+      border-top: 2px solid #1ABC9C;
+      text-align: center;
+      font-size: 0.76rem;
+      color: #95A5A6;
+      line-height: 1.85;
+    }
+
+    footer .source-label {
+      display: inline-block;
+      font-weight: 600;
+      color: #1B4F72;
+      margin-bottom: 0.15rem;
+    }
+
+    footer .source-text {
+      display: block;
+      font-style: italic;
+      margin-bottom: 0.25rem;
+    }
+
+    footer .doi {
+      color: #1ABC9C;
+      font-weight: 600;
+    }
+
+    footer .credit {
+      margin-top: 0.5rem;
+      font-weight: 500;
+      color: #7F8C8D;
+    }
+
+    /* ================================================
+       RESPONSIVE — TABLET (min-width: 640px)
+       Mobile First: los estilos base son para móvil;
+       aquí se escalan los elementos para pantallas mayores.
+       ================================================ */
+    @media (min-width: 640px) {
+      main {
+        padding: 3.5rem 2rem 2.5rem;
+      }
+
+      .page-header {
+        margin-bottom: 3.5rem;
+      }
+
+      .page-header h1 {
+        font-size: 2.1rem;
+      }
+
+      .page-header .subtitle {
+        font-size: 1.02rem;
+      }
+
+      /* Ajustar línea conectora al centro del ícono más grande */
+      .infographic-list::before {
+        left: 38px;
+      }
+
+      .item-icon {
+        width: 76px;
+        height: 76px;
+        min-width: 76px;
+        font-size: 1.65rem;
+      }
+
+      .infographic-list li {
+        padding: 1.35rem 1rem;
+        gap: 1.5rem;
+      }
+
+      .item-title {
+        font-size: 1.2rem;
+        padding-bottom: 6px;
+      }
+
+      .item-desc {
+        font-size: 0.94rem;
+      }
+
+      footer {
+        padding: 1.75rem 2rem;
+        font-size: 0.8rem;
+      }
+    }
+
+    /* ================================================
+       RESPONSIVE — ESCRITORIO (min-width: 1024px)
+       ================================================ */
+    @media (min-width: 1024px) {
+      main {
+        padding: 5rem 2rem 3rem;
+      }
+
+      .page-header {
+        margin-bottom: 4.5rem;
+      }
+
+      .page-header h1 {
+        font-size: 2.65rem;
+      }
+
+      .page-header .subtitle {
+        font-size: 1.15rem;
+      }
+
+      .page-header::after {
+        width: 72px;
+        height: 3px;
+        margin-top: 1.2rem;
+      }
+
+      .infographic-list li {
+        padding: 1.6rem 1.25rem;
+        gap: 2rem;
+      }
+
+      .item-title {
+        font-size: 1.3rem;
+      }
+
+      .item-desc {
+        font-size: 1rem;
+      }
+
+      footer {
+        margin-top: 3.5rem;
+        padding: 2rem 2rem;
+        font-size: 0.83rem;
+      }
+    }
+
+    /* ================================================
+       ACCESIBILIDAD — Movimiento reducido
+       Respeta la preferencia del usuario del sistema
+       operativo para desactivar animaciones.
+       ================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main>
+    <header class="page-header">
+      <h1>5 Hallazgos Clave</h1>
+      <p class="subtitle">Diseño inclusivo y adaptativo de contenido en Moodle</p>
+    </header>
+
+    <ul class="infographic-list" role="list">
+
+      <!-- Hallazgo 1 -->
+      <li>
+        <div class="item-icon" aria-hidden="true"><span>📋</span></div>
+        <div class="item-content">
+          <h3 class="item-title">El Contenido Multimodal Aumenta la Participación</h3>
+          <p class="item-desc">Los estudiantes respondieron mejor cuando el contenido se presentó en múltiples formatos: vídeos cortos, diapositivas visuales, narración de audio y PDFs descargables. Ofrecer varios medios de representación —principio central del UDL— redujo la carga cognitiva y mejoró la tasa de finalización de actividades.</p>
+        </div>
+      </li>
+
+      <!-- Hallazgo 2 -->
+      <li>
+        <div class="item-icon" aria-hidden="true"><span>⏰</span></div>
+        <div class="item-content">
+          <h3 class="item-title">Los Plazos Flexibles Elevan la Tasa de Finalización al 95,7 %</h3>
+          <p class="item-desc">Al comparar cuestionarios con plazos estrictos (58,6 % de finalización) frente a ventanas temporales flexibles (95,7 %), se observó una mejora drástica sin comprometer la integridad académica. Cada estudiante mantenía un límite de tiempo individual al abrir el cuestionario y recibía preguntas aleatorias únicas.</p>
+        </div>
+      </li>
+
+      <!-- Hallazgo 3 (variante ámbar) -->
+      <li class="item-amber">
+        <div class="item-icon" aria-hidden="true"><span>🤝</span></div>
+        <div class="item-content">
+          <h3 class="item-title">El Aprendizaje Colaborativo Combate el Abandono</h3>
+          <p class="item-desc">Los foros, grupos de trabajo y tareas colaborativas en Moodle redujeron el aislamiento de los estudiantes con dificultades. El trabajo en grupo elevó el acceso frecuente a la plataforma por encima del 70 %. La inclusión emocional resultó tan decisiva como el diseño del contenido.</p>
+        </div>
+      </li>
+
+      <!-- Hallazgo 4 -->
+      <li>
+        <div class="item-icon" aria-hidden="true"><span>🔀</span></div>
+        <div class="item-content">
+          <h3 class="item-title">Las Actividades Condicionales Crean Rutas de Aprendizaje Adaptativas</h3>
+          <p class="item-desc">Moodle permite liberar recursos adicionales según el rendimiento en cuestionarios o la participación en foros, generando itinerarios personalizados sin automatización compleja. Esta adaptación manual alinea la instrucción con el ritmo individual de cada estudiante.</p>
+        </div>
+      </li>
+
+      <!-- Hallazgo 5 -->
+      <li>
+        <div class="item-icon" aria-hidden="true"><span>🏛️</span></div>
+        <div class="item-content">
+          <h3 class="item-title">La Capacitación Docente Es la Barrera Institucional Más Crítica</h3>
+          <p class="item-desc">El 88 % de los educadores valoró la flexibilidad lingüística de Moodle; sin embargo, casi todos expresaron insatisfacción con la formación recibida en herramientas avanzadas. Sin programas estructurados de capacitación, las funciones inclusivas permanecen subutilizadas.</p>
+        </div>
+      </li>
+
+    </ul>
+  </main>
+
+  <footer>
+    <span class="source-label">Fuente:</span>
+    <cite class="source-text">Designing Inclusive and Adaptive Content in Moodle: A Framework and a Case Study from Jordanian Higher Education</cite>
+    <p><span class="doi">DOI: 10.3390/mti9060058</span></p>
+    <p class="credit">Diseñado por: Ruben Avila</p>
+  </footer>
+
+</body>
+</html>
